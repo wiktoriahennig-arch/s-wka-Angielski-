@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical English Quiz - 10 Kombinacji</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+        }
+        .quiz-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 95%;
+            box-sizing: border-box;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            text-align: center;
+        }
+        .instructions {
+            background-color: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            border-radius: 0 4px 4px 0;
+        }
+        .progress {
+            font-size: 1em;
+            font-weight: bold;
+            color: #7f8c8d;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .qa-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 10px;
+            border-bottom: 1px solid #ecf0f1;
+            gap: 15px;
+        }
+        .qa-row:nth-child(even) {
+            background-color: #f9fbfd;
+        }
+        .sentence {
+            font-size: 1.05em;
+            line-height: 1.5;
+            flex: 1;
+        }
+        select {
+            padding: 8px 12px;
+            font-size: 0.95em;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            width: 220px;
+            outline: none;
+            transition: border-color 0.3s;
+            background-color: #fff;
+        }
+        select:focus {
+            border-color: #3498db;
+        }
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            font-size: 1.1em;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .result-container {
+            text-align: center;
+        }
+        .result {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 20px 0;
+        }
+        .restart-btn {
+            background-color: #2ecc71;
+        }
+        .restart-btn:hover {
+            background-color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz">
+    <!-- Zawartość generowana dynamicznie przez JavaScript -->
+</div>
+
+<script>
+    // Pełna baza zdań wraz z przypisanymi prawidłowymi odpowiedziami
+    const masterData = [
+        { id: 1, text: "_______, or PACU is where patients go to wake up after an operation.", ans: "Recovery" },
+        { id: 2, text: "Patients often need to breathe using an oxygen mask until they recover from the _______ .", ans: "anaesthetic" },
+        { id: 3, text: "_______ is a medication which stops patients vomiting or feeling sick.", ans: "anti-emetic" },
+        { id: 4, text: "Medicine taken by mouth or by injection which stops pain is called _______ .", ans: "analgesia" },
+        { id: 5, text: "_______ means: into the subcutaneous layer under the skin.", ans: "subcut injection" },
+        { id: 6, text: "_______ pain feels like fire.", ans: "burning" },
+        { id: 7, text: "_______ wound is red, painful and swollen.", ans: "inflamed" },
+        { id: 8, text: "Somebody who is _______ cannot control when urine or faeces come out of their body.", ans: "incontinent" },
+        { id: 9, text: "The rate at which a person breathes in and out (expressed as breathes per minute) is called _______.", ans: "respiratory rate" },
+        { id: 10, text: "_______ is excessive softness caused by too much moisture.", ans: "maceration" }
+    ];
+
+    // Pełna pula słów do wyboru (w tym 2 słowa ekstra)
+    const allWords = [
+        "maceration", "expiration", "subcut injection", "Recovery", "anti-emetic", 
+        "analgesia", "CCU (Coronary Care Unit)", "respiratory rate", "anaesthetic", 
+        "burning", "incontinent", "inflamed"
+    ];
+
+    let currentPage = 1;
+    const totalPages = 10; // 10 różnych kombinacji/stron
+    let totalScore = 0;
+    let maxPossibleScore = totalPages * masterData.length; // 100 punktów łącznie
+
+    // Aktywne pytania na bieżącej stronie
+    let activeQuestions = [];
+
+    // Funkcja mieszająca tablicę (Fisher-Yates Shuffle)
+    function shuffle(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Rozpoczęcie/Reset gry
+    function startQuiz() {
+        currentPage = 1;
+        totalScore = 0;
+        generatePage();
+    }
+
+    // Generowanie nowej strony ze świeżo wymieszanymi elementami
+    function generatePage() {
+        const container = document.getElementById('quiz');
+        
+        if (currentPage > totalPages) {
+            // Koniec gry po 10 stronach - pokaż podsumowanie
+            container.innerHTML = `
+                <div class="result-container">
+                    <h2>Quiz Ukończony!</h2>
+                    <p>Przeszłaś przez wszystkie 10 kombinacji zdań.</p>
+                    <div class="result">Twój łączny wynik: ${totalScore} / ${maxPossibleScore} punktów</div>
+                    <button class="restart-btn" onclick="startQuiz()">Zagraj od nowa</button>
+                </div>
+            `;
+            return;
+        }
+
+        // Mieszamy kolejność zdań dla tej konkretnej strony
+        activeQuestions = shuffle(masterData);
+        // Mieszamy kolejność słów na listach wyboru
+        const shuffledWords = shuffle(allWords);
+
+        let html = `
+            <h2>Task 2: Match the words to their definitions</h2>
+            <div class="instructions">
+                <strong>Instrukcja:</strong> Dopasuj słowa do wszystkich zdań poniżej. Pamiętaj, że dwa słowa na liście są dodatkowe i nie pasują nigdzie. Po kliknięciu "Dalej" zobaczysz te same zdania, ale w całkowicie nowym układzie!
+            </div>
+            <div class="progress">Kombinacja ${currentPage} z ${totalPages}</div>
+            <div id="questions-form">
+        `;
+
+        // Tworzenie wierszy ze zdaniem i dopasowaną do niego losową listą słów
+        activeQuestions.forEach((q, index) => {
+            html += `
+                <div class="qa-row">
+                    <div class="sentence">${index + 1}. ${q.text}</div>
+                    <div>
+                        <select class="quiz-select" data-correct="${q.ans}">
+                            <option value="" disabled selected>-- Wybierz słowo --</option>
+            `;
+            
+            shuffledWords.forEach(word => {
+                html += `<option value="${word}">${word}</option>`;
+            });
+
+            html += `
+                        </select>
+                    </div>
+                </div>
+            `;
+        });
+
+        html += `
+            </div>
+            <div class="btn-container">
+                <button onclick="checkPageAndNext()">Dalej</button>
+            </div>
+        `;
+
+        container.innerHTML = html;
+        // Płynne przewijanie na górę strony przy nowej kombinacji
+        window.scrollTo(0, 0);
+    }
+
+    // Sprawdzanie odpowiedzi z bieżącej strony i przejście do następnej
+    function checkPageAndNext() {
+        const selects = document.querySelectorAll('.quiz-select');
+        let allSelected = true;
+        let pageScore = 0;
+
+        // Upewniamy się, czy użytkownik uzupełnił wszystkie pola na stronie
+        selects.forEach(select => {
+            if (!select.value) {
+                allSelected = false;
+            }
+        });
+
+        if (!allSelected) {
+            alert("Proszę wybrać odpowiedzi dla wszystkich zdań na tej stronie przed przejściem dalej!");
+            return;
+        }
+
+        // Zliczanie punktów z tej strony
+        selects.forEach(select => {
+            const selectedValue = select.value;
+            const correctAnswer = select.getAttribute('data-correct');
+            
+            if (selectedValue === correctAnswer) {
+                pageScore++;
+            }
+        });
+
+        totalScore += pageScore;
+        currentPage++;
+        generatePage();
+    }
+
+    // Załaduj quiz po otwarciu pliku
+    window.onload = startQuiz;
+</script>
+
+</body>
+</html>
